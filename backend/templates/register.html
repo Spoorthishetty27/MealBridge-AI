@@ -1,0 +1,31 @@
+<h1>Register page</h1>
+<!DOCTYPE html>
+<html>
+<head><title>Register - MealBridge AI</title></head>
+<body>
+  <h1>Register</h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<p style="color:red">{{ m }}</p>{% endfor %}
+  {% endwith %}
+
+  <form method="POST" action="/register">
+    <p>I am a:
+      <select name="role">
+        <option value="donor">Donor (restaurant / individual)</option>
+        <option value="ngo">NGO</option>
+      </select>
+    </p>
+    <p><input name="name" placeholder="Name" required></p>
+    <p><input name="email" type="email" placeholder="Email" required></p>
+    <p><input name="password" type="password" placeholder="Password (min 6 characters)" required></p>
+    <p><input name="phone" placeholder="Phone"></p>
+    <p><input name="address" placeholder="Address"></p>
+    <p><input name="lat" placeholder="Latitude (e.g. 12.9716)"></p>
+    <p><input name="lng" placeholder="Longitude (e.g. 77.5946)"></p>
+    <button type="submit">Register</button>
+  </form>
+
+  <p>Already registered? <a href="/login">Login</a></p>
+</body>
+</html>

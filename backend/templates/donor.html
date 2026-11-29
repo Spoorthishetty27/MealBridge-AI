@@ -1,0 +1,39 @@
+<h1>Donor dashboard</h1>
+<!DOCTYPE html>
+<html>
+<head><title>Donor Dashboard - MealBridge AI</title></head>
+<body>
+  <h1>Donor Dashboard</h1>
+  <p>Welcome, {{ name }} | <a href="/logout">Logout</a></p>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<p style="color:green">{{ m }}</p>{% endfor %}
+  {% endwith %}
+
+  <h2>Add a food donation</h2>
+  <form method="POST" action="/donate">
+    <p><input name="food_name" placeholder="Food name (e.g. Veg biryani)" required></p>
+    <p><input name="quantity" placeholder="Quantity (e.g. 20 meals)" required></p>
+    <p>Expiry time: <input name="expiry_time" type="datetime-local"></p>
+    <p><input name="pickup_address" placeholder="Pickup address"></p>
+    <p><input name="lat" placeholder="Latitude"></p>
+    <p><input name="lng" placeholder="Longitude"></p>
+    <button type="submit">Add donation</button>
+  </form>
+
+  <h2>My donations</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>ID</th><th>Food</th><th>Quantity</th><th>Status</th></tr>
+    {% for d in donations %}
+    <tr>
+      <td>{{ d['id'] }}</td>
+      <td>{{ d['food_name'] }}</td>
+      <td>{{ d['quantity'] }}</td>
+      <td>{{ d['status'] }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No donations yet.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
