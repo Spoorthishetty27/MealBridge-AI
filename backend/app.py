@@ -231,6 +231,10 @@ def api_stats():
     conn.close()
     return jsonify({"total_donations": total, "delivered": delivered, "active": active})
 
-
+@app.route("/map")
+@login_required()
+def map_page():
+    return render_template("map.html")
+    
 if __name__ == "__main__":
     app.run(debug=True)
