@@ -1,39 +1,58 @@
-<h1>Donor dashboard</h1>
-<!DOCTYPE html>
-<html>
-<head><title>Donor Dashboard - MealBridge AI</title></head>
-<body>
-  <h1>Donor Dashboard</h1>
-  <p>Welcome, {{ name }} | <a href="/logout">Logout</a></p>
-
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<p style="color:green">{{ m }}</p>{% endfor %}
-  {% endwith %}
-
+{% extends "base.html" %}
+{% block title %}Donor Dashboard · MealBridge AI{% endblock %}
+{% block content %}
+<h1>Welcome, {{ name }}</h1>
+<div class="card">
   <h2>Add a food donation</h2>
   <form method="POST" action="/donate">
-    <p><input name="food_name" placeholder="Food name (e.g. Veg biryani)" required></p>
-    <p><input name="quantity" placeholder="Quantity (e.g. 20 meals)" required></p>
-    <p>Expiry time: <input name="expiry_time" type="datetime-local"></p>
-    <p><input name="pickup_address" placeholder="Pickup address"></p>
-    <p><input name="lat" placeholder="Latitude"></p>
-    <p><input name="lng" placeholder="Longitude"></p>
-    <button type="submit">Add donation</button>
+    <div class="row2">
+      <div><label>Food name</label><input name="food_name" placeholder="Veg biryani" required></div>
+      <div><label>Quantity</label><input name="quantity" placeholder="20 meals" required></div>
+    </div>
+    <label>Expiry time</label><input name="expiry_time" type="datetime-local">
+    <label>Pickup address (leave blank to use your profile address)</label><input name="pickup_address">
+    <div class="row2">
+      <div><label>Latitude (optional)</label><input id="lat" name="lat"></div>
+      <div><label>Longitude (optional)</label><input id="lng" name="lng"></div>
+    </div>
+    <button type="button" class="btn small grey" onclick="useMyLocation('lat','lng')">📍 Use my location</button>
+    <p><button class="btn" type="submit">Add donation</button></p>
   </form>
+</div>
 
+<div class="card">
   <h2>My donations</h2>
-  <table border="1" cellpadding="6">
-    <tr><th>ID</th><th>Food</th><th>Quantity</th><th>Status</th></tr>
+  <table>
+    <tr><th>Food</th><th>Quantity</th><th>Urgency</th><th>Status</th><th>Smart match</th></tr>
     {% for d in donations %}
     <tr>
-      <td>{{ d['id'] }}</td>
-      <td>{{ d['food_name'] }}</td>
-      <td>{{ d['quantity'] }}</td>
-      <td>{{ d['status'] }}</td>
+      <td>{{ d.food_name }}</td><td>{{ d.quantity }}</td>
+      <td><span class="badge {{ d.urgency }}">{{ d.urgency }}</span>
+          {% if d.hours_left is not none and d.hours_left > 0 %}<br><small>{{ d.hours_left }} h left</small>{% endif %}</td>
+      <td><span class="badge {{ d.status }}">{{ d.status }}</span></td>
+      <td>
+        {% if d.status == 'available' %}
+          <button class="btn small" onclick="showMatches({{ d.id }})">Best NGOs</button>
+          <div class="matches" id="m{{ d.id }}" style="display:none"></div>
+        {% else %}—{% endif %}
+      </td>
     </tr>
     {% else %}
-    <tr><td colspan="4">No donations yet.</td></tr>
+    <tr><td colspan="5">No donations yet.</td></tr>
     {% endfor %}
   </table>
-</body>
-</html>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function showMatches(id) {
+  const box = document.getElementById('m' + id);
+  box.style.display = 'block'; box.textContent = 'Finding best NGOs...';
+  const res = await fetch('/api/donations/' + id + '/matches');
+  const data = await res.json();
+  box.innerHTML = data.matches.slice(0, 3).map((m, i) =>
+    '<div><b>#' + (i + 1) + ' ' + esc(m.name) + '</b> · score ' + m.score + '/100<br><small>' +
+    esc(m.explanation) + '</small></div>').join('') || 'No NGOs registered yet.';
+}
+</script>
+{% endblock %}

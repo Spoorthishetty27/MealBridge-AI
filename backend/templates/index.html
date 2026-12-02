@@ -1,10 +1,15 @@
-<h1>MealBridge AI - Home</h1>
-<!DOCTYPE html>
-<html>
-<head><title>MealBridge AI</title></head>
-<body>
-  <h1>MealBridge AI</h1>
-  <p>Connecting surplus food with NGOs.</p>
-  <p><a href="/register">Register</a> | <a href="/login">Login</a></p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <h1>Surplus food → people who need it</h1>
+  <p>MealBridge AI instantly matches leftover food from restaurants and events with the best nearby NGO.</p>
+  <p><a class="btn light" href="/register">Get started</a> <a class="btn light" href="/login">Login</a></p>
+</div>
+<h2>How it works</h2>
+<div class="grid steps">
+  <div class="card"><h3>1. Donors post food</h3><p>Restaurants and households list surplus food with quantity, location and expiry time.</p></div>
+  <div class="card"><h3>2. AI finds the best NGO</h3><p>We score every NGO by distance and urgency, and explain each recommendation.</p></div>
+  <div class="card"><h3>3. NGOs accept &amp; collect</h3><p>NGOs accept a donation, track pickup and mark it delivered.</p></div>
+  <div class="card"><h3>4. See the impact</h3><p>A live map and dashboard show meals saved and donations in progress.</p></div>
+</div>
+{% endblock %}

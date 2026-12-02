@@ -1,20 +1,13 @@
-<h1>Login page</h1>
-<!DOCTYPE html>
-<html>
-<head><title>Login - MealBridge AI</title></head>
-<body>
-  <h1>Login</h1>
-
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<p style="color:red">{{ m }}</p>{% endfor %}
-  {% endwith %}
-
+{% extends "base.html" %}
+{% block title %}Login · MealBridge AI{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h2>Login</h2>
   <form method="POST" action="/login">
-    <p><input name="email" type="email" placeholder="Email" required></p>
-    <p><input name="password" type="password" placeholder="Password" required></p>
-    <button type="submit">Login</button>
+    <label>Email</label><input name="email" type="email" required>
+    <label>Password</label><input name="password" type="password" required>
+    <button class="btn" type="submit">Login</button>
   </form>
-
   <p>New here? <a href="/register">Register</a></p>
-</body>
-</html>
+</div>
+{% endblock %}

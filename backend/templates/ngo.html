@@ -1,58 +1,48 @@
-<h1>NGO dashboard</h1>
-<!DOCTYPE html>
-<html>
-<head><title>NGO Dashboard - MealBridge AI</title></head>
-<body>
-  <h1>NGO Dashboard</h1>
-  <p>Welcome, {{ name }} | <a href="/logout">Logout</a></p>
-
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<p style="color:green">{{ m }}</p>{% endfor %}
-  {% endwith %}
-
-  <h2>Available donations</h2>
-  <table border="1" cellpadding="6">
-    <tr><th>ID</th><th>Food</th><th>Quantity</th><th>Pickup address</th><th>Action</th></tr>
+{% extends "base.html" %}
+{% block title %}NGO Dashboard · MealBridge AI{% endblock %}
+{% block content %}
+<h1>Welcome, {{ name }}</h1>
+<div class="card">
+  <h2>Available donations <small style="color:#6b7280">(most urgent and nearest first)</small></h2>
+  <table>
+    <tr><th>Food</th><th>Quantity</th><th>Urgency</th><th>Distance</th><th>Pickup address</th><th></th></tr>
     {% for d in available %}
     <tr>
-      <td>{{ d['id'] }}</td>
-      <td>{{ d['food_name'] }}</td>
-      <td>{{ d['quantity'] }}</td>
-      <td>{{ d['pickup_address'] }}</td>
-      <td>
-        <form method="POST" action="/donations/{{ d['id'] }}/accept">
-          <button type="submit">Accept</button>
-        </form>
-      </td>
+      <td>{{ d.food_name }}</td><td>{{ d.quantity }}</td>
+      <td><span class="badge {{ d.urgency }}">{{ d.urgency }}</span>
+          {% if d.hours_left is not none and d.hours_left > 0 %}<br><small>{{ d.hours_left }} h left</small>{% endif %}</td>
+      <td>{% if d.distance_km is not none %}{{ d.distance_km }} km{% else %}—{% endif %}</td>
+      <td>{{ d.pickup_address or '—' }}</td>
+      <td><form method="POST" action="/donations/{{ d.id }}/accept"><button class="btn small">Accept</button></form></td>
     </tr>
     {% else %}
-    <tr><td colspan="5">No donations available right now.</td></tr>
+    <tr><td colspan="6">No donations available right now.</td></tr>
     {% endfor %}
   </table>
+</div>
 
+<div class="card">
   <h2>Donations I accepted</h2>
-  <table border="1" cellpadding="6">
-    <tr><th>ID</th><th>Food</th><th>Quantity</th><th>Status</th><th>Update status</th></tr>
+  <table>
+    <tr><th>Food</th><th>Quantity</th><th>Status</th><th>Update status</th></tr>
     {% for d in accepted %}
     <tr>
-      <td>{{ d['id'] }}</td>
-      <td>{{ d['food_name'] }}</td>
-      <td>{{ d['quantity'] }}</td>
-      <td>{{ d['status'] }}</td>
+      <td>{{ d.food_name }}</td><td>{{ d.quantity }}</td>
+      <td><span class="badge {{ d.status }}">{{ d.status }}</span></td>
       <td>
-        <form method="POST" action="/donations/{{ d['id'] }}/status">
-          <select name="status">
+        <form method="POST" action="/donations/{{ d.id }}/status" style="display:flex;gap:6px">
+          <select name="status" style="margin:0">
             <option value="accepted">Accepted</option>
             <option value="picked_up">Picked up</option>
             <option value="delivered">Delivered</option>
           </select>
-          <button type="submit">Update</button>
+          <button class="btn small">Update</button>
         </form>
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="5">You haven't accepted any donations yet.</td></tr>
+    <tr><td colspan="4">You haven't accepted any donations yet.</td></tr>
     {% endfor %}
   </table>
-</body>
-</html>
+</div>
+{% endblock %}

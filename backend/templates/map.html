@@ -1,1 +1,45 @@
-<h1>Map page (Member 4 will build this)</h1>
+{% extends "base.html" %}
+{% block title %}Map · MealBridge AI{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<h1>Live map</h1>
+<p class="legend"><span><i class="dot" style="background:#dc2626"></i>Available donation</span>
+<span><i class="dot" style="background:#2563eb"></i>NGO</span>
+<span>Click a donation to see the best NGO and the suggested route.</span></p>
+<div id="map"></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([12.9716, 77.5946], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+let route = null;
+
+Promise.all([fetch('/api/ngos').then(r => r.json()), fetch('/api/donations').then(r => r.json())])
+.then(([ngos, donations]) => {
+  const byId = {};
+  ngos.forEach(n => {
+    if (n.lat == null || n.lng == null) return;
+    byId[n.id] = n;
+    L.circleMarker([n.lat, n.lng], {radius: 9, color: '#1d4ed8', fillColor: '#2563eb', fillOpacity: .9})
+      .addTo(map).bindPopup('<b>' + esc(n.name) + '</b><br>' + esc(n.address));
+  });
+  donations.forEach(d => {
+    if (d.lat == null || d.lng == null) return;
+    const m = L.circleMarker([d.lat, d.lng], {radius: 10, color: '#991b1b', fillColor: '#dc2626', fillOpacity: .9}).addTo(map);
+    m.bindPopup('<b>' + esc(d.food_name) + '</b> (' + esc(d.quantity) + ')<br>Urgency: ' + esc(d.urgency));
+    m.on('click', async () => {
+      const data = await (await fetch('/api/donations/' + d.id + '/matches')).json();
+      const best = data.matches[0];
+      if (!best || !byId[best.ngo_id]) return;
+      if (route) map.removeLayer(route);
+      const n = byId[best.ngo_id];
+      route = L.polyline([[d.lat, d.lng], [n.lat, n.lng]], {color: '#16a34a', weight: 4, dashArray: '8 8'}).addTo(map);
+      m.setPopupContent('<b>' + esc(d.food_name) + '</b> (' + esc(d.quantity) + ')<br>Urgency: ' + esc(d.urgency) +
+        '<hr><b>Best NGO: ' + esc(best.name) + '</b> (' + best.score + '/100)<br>' + esc(best.explanation)).openPopup();
+    });
+  });
+});
+</script>
+{% endblock %}

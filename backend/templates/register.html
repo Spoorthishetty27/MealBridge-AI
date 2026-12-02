@@ -1,31 +1,26 @@
-<h1>Register page</h1>
-<!DOCTYPE html>
-<html>
-<head><title>Register - MealBridge AI</title></head>
-<body>
-  <h1>Register</h1>
-
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<p style="color:red">{{ m }}</p>{% endfor %}
-  {% endwith %}
-
+{% extends "base.html" %}
+{% block title %}Register · MealBridge AI{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h2>Create an account</h2>
   <form method="POST" action="/register">
-    <p>I am a:
-      <select name="role">
-        <option value="donor">Donor (restaurant / individual)</option>
-        <option value="ngo">NGO</option>
-      </select>
-    </p>
-    <p><input name="name" placeholder="Name" required></p>
-    <p><input name="email" type="email" placeholder="Email" required></p>
-    <p><input name="password" type="password" placeholder="Password (min 6 characters)" required></p>
-    <p><input name="phone" placeholder="Phone"></p>
-    <p><input name="address" placeholder="Address"></p>
-    <p><input name="lat" placeholder="Latitude (e.g. 12.9716)"></p>
-    <p><input name="lng" placeholder="Longitude (e.g. 77.5946)"></p>
-    <button type="submit">Register</button>
+    <label>I am a</label>
+    <select name="role">
+      <option value="donor">Donor (restaurant / individual)</option>
+      <option value="ngo">NGO</option>
+    </select>
+    <label>Name</label><input name="name" required>
+    <label>Email</label><input name="email" type="email" required>
+    <label>Password (min 6 characters)</label><input name="password" type="password" required>
+    <label>Phone</label><input name="phone">
+    <label>Address</label><input name="address">
+    <div class="row2">
+      <div><label>Latitude</label><input id="lat" name="lat" placeholder="12.9716"></div>
+      <div><label>Longitude</label><input id="lng" name="lng" placeholder="77.5946"></div>
+    </div>
+    <button type="button" class="btn small grey" onclick="useMyLocation('lat','lng')">📍 Use my location</button>
+    <p><button class="btn" type="submit">Register</button></p>
   </form>
-
   <p>Already registered? <a href="/login">Login</a></p>
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Impact · MealBridge AI{% endblock %}
+{% block content %}
+<h1>Impact dashboard</h1>
+<div class="grid" id="cards"></div>
+<div class="card" style="margin-top:20px">
+  <h2>Donation progress</h2>
+  <div id="bars"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/api/stats').then(r => r.json()).then(s => {
+  const items = [['Meals delivered', s.meals_delivered], ['Meals donated (total)', s.meals_total],
+                 ['Donations', s.total_donations], ['Active now', s.active],
+                 ['Donors', s.donors], ['NGOs', s.ngos]];
+  document.getElementById('cards').innerHTML = items.map(i =>
+    '<div class="card stat"><div class="num">' + i[1] + '</div><div class="lbl">' + i[0] + '</div></div>').join('');
+  const total = Math.max(s.total_donations, 1);
+  const bar = (label, n) => '<div>' + label + ' (' + n + ')</div><div class="bar"><div style="width:' +
+    Math.round(n / total * 100) + '%">' + Math.round(n / total * 100) + '%</div></div>';
+  document.getElementById('bars').innerHTML = bar('Delivered', s.delivered) + bar('In progress', s.active);
+});
+</script>
+{% endblock %}

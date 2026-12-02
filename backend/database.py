@@ -1,7 +1,5 @@
 """
-database.py - SQLite helpers.
-Member 3 owns this file. This starter version lets Member 2 (backend)
-run and test the app immediately. Keep the function names the same.
+database.py - SQLite helpers for MealBridge AI.
 """
 import sqlite3
 
@@ -10,7 +8,7 @@ DB_NAME = "mealbridge.db"
 
 def get_db():
     conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row  # rows behave like dicts
+    conn.row_factory = sqlite3.Row
     return conn
 
 
@@ -60,7 +58,7 @@ def create_user(name, email, password_hash, role, phone, address, lat, lng):
         )
         conn.commit()
         return True
-    except sqlite3.IntegrityError:  # email already exists
+    except sqlite3.IntegrityError:
         return False
     finally:
         conn.close()
@@ -73,11 +71,25 @@ def get_user_by_email(email):
     return row
 
 
+def get_user_by_id(user_id):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    conn.close()
+    return row
+
+
 def get_all_ngos():
     conn = get_db()
     rows = conn.execute("SELECT * FROM users WHERE role = 'ngo'").fetchall()
     conn.close()
     return rows
+
+
+def count_users(role):
+    conn = get_db()
+    n = conn.execute("SELECT COUNT(*) FROM users WHERE role = ?", (role,)).fetchone()[0]
+    conn.close()
+    return n
 
 
 # ---------- Donations ----------
@@ -99,6 +111,13 @@ def get_donation(donation_id):
     row = conn.execute("SELECT * FROM donations WHERE id = ?", (donation_id,)).fetchone()
     conn.close()
     return row
+
+
+def get_all_donations():
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM donations ORDER BY created_at DESC").fetchall()
+    conn.close()
+    return rows
 
 
 def get_donations_by_donor(donor_id):
